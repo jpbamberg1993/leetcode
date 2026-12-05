@@ -2,8 +2,8 @@ export function calcEquation(
 	equations: string[][],
 	values: number[],
 	queries: string[][]
-): number[] {
-	const graph = new Map<string, Map<string, number>>()
+) {
+	const graph: Map<string, Map<string, number>> = new Map()
 	for (let i = 0; i < equations.length; i++) {
 		const [dividend, divisor] = equations[i]
 		const quotient = values[i]
@@ -17,14 +17,14 @@ export function calcEquation(
 		graph.get(divisor)?.set(dividend, 1 / quotient)
 	}
 
-	const answer = new Array(queries.length)
-	for (let i = 0; i < queries.length; i++) {
+	const n = queries.length
+	const answer = new Array<number>(n)
+	for (let i = 0; i < n; i++) {
 		const [dividend, divisor] = queries[i]
 		if (!graph.has(dividend) || !graph.has(divisor)) {
-			answer[i] = -1.0
+			answer[i] = -1
 		} else {
-			const visited = new Set<string>()
-			answer[i] = searchGraph(graph, visited, dividend, divisor, 1)
+			answer[i] = searchGraph(graph, dividend, divisor, new Set(), 1)
 		}
 	}
 	return answer
@@ -32,29 +32,28 @@ export function calcEquation(
 
 function searchGraph(
 	graph: Map<string, Map<string, number>>,
-	visited: Set<string>,
 	currentNode: string,
 	targetNode: string,
+	visited: Set<string>,
 	accProduct: number
 ) {
 	visited.add(currentNode)
-	const neighbors = graph.get(currentNode) ?? new Map<string, number>()
+	if (currentNode === targetNode) return 1
+	const neighbors = graph.get(currentNode) ?? new Map()
 	const weight = neighbors.get(targetNode)
-	let answer = -1.0
-	if (weight !== undefined) {
+	let answer = -1
+	if (weight != undefined) {
 		answer = weight * accProduct
 	} else {
-		for (const [neighbor, edgeWeight] of neighbors) {
-			if (visited.has(neighbor)) continue
-			answer = searchGraph(
-				graph,
-				visited,
-				neighbor,
-				targetNode,
-				accProduct * edgeWeight
-			)
-			if (answer !== -1.0) break
+		for (const [n, nw] of neighbors) {
+			if (visited.has(n)) continue
+			const result = searchGraph(graph, n, targetNode, visited, accProduct * nw)
+			if (result !== -1) {
+				answer = result
+				break
+			}
 		}
 	}
+	visited.delete(currentNode)
 	return answer
 }

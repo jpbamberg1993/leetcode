@@ -121,13 +121,27 @@ const calcEquationTests: CalcEquationTest[] = [
 	},
 ]
 
+const lines = (queries: string[][], results: (number | string)[]) =>
+	queries.map(([a, b], i) => `${a} / ${b} = ${results[i]}`)
+
 describe(`calcEquation`, () => {
 	it.each(calcEquationTests)(
 		`$name`,
 		({ equations, values, queries, want }) => {
-			const got = calcEquation(equations, values, queries)
-			expect(got).toHaveLength(want.length)
-			got.forEach((g, i) => expect(g).toBeCloseTo(want[i], 5))
+			const got = queries.map((q) => {
+				try {
+					return calcEquation(equations, values, [q])[0]
+				} catch (e) {
+					return String(e)
+				}
+			})
+			const shown = got.map((g, i) =>
+				typeof g === `number` && Math.abs(g - want[i]) < 5e-6 ? want[i] : g
+			)
+			expect(lines(queries, shown)).toEqual(lines(queries, want))
+
+			const batch = calcEquation(equations, values, queries)
+			expect(batch).toEqual(want.map((w) => expect.closeTo(w, 5)))
 		}
 	)
 })
