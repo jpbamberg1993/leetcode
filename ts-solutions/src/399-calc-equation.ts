@@ -7,10 +7,10 @@ export function calcEquation(
 	for (let i = 0; i < equations.length; i++) {
 		const [dividend, divisor] = equations[i]
 		const quotient = values[i]
-		if (!graph.has(dividend)) {
+		if (graph.get(dividend) === undefined) {
 			graph.set(dividend, new Map())
 		}
-		if (!graph.has(divisor)) {
+		if (graph.get(divisor) === undefined) {
 			graph.set(divisor, new Map())
 		}
 		graph.get(dividend)?.set(divisor, quotient)
@@ -18,23 +18,22 @@ export function calcEquation(
 	}
 
 	const n = queries.length
-	const answer = new Array<number>(n)
+	const answer = Array(n).fill(-1)
 	for (let i = 0; i < n; i++) {
 		const [dividend, divisor] = queries[i]
 		if (!graph.has(dividend) || !graph.has(divisor)) {
-			answer[i] = -1
-		} else {
-			answer[i] = searchGraph(graph, dividend, divisor, new Set(), 1)
+			continue
 		}
+		answer[i] = searchGraph(graph, new Set(), dividend, divisor, 1)
 	}
 	return answer
 }
 
 function searchGraph(
 	graph: Map<string, Map<string, number>>,
+	visited: Set<string>,
 	currentNode: string,
 	targetNode: string,
-	visited: Set<string>,
 	accProduct: number
 ) {
 	visited.add(currentNode)
@@ -42,12 +41,18 @@ function searchGraph(
 	const neighbors = graph.get(currentNode) ?? new Map()
 	const weight = neighbors.get(targetNode)
 	let answer = -1
-	if (weight != undefined) {
-		answer = weight * accProduct
+	if (weight !== undefined) {
+		answer = accProduct * weight
 	} else {
-		for (const [n, nw] of neighbors) {
-			if (visited.has(n)) continue
-			const result = searchGraph(graph, n, targetNode, visited, accProduct * nw)
+		for (const [neighbor, wght] of neighbors.entries()) {
+			if (visited.has(neighbor)) continue
+			const result = searchGraph(
+				graph,
+				visited,
+				neighbor,
+				targetNode,
+				accProduct * wght
+			)
 			if (result !== -1) {
 				answer = result
 				break

@@ -1,4 +1,7 @@
-type Edge = { to: number; isOriginal: boolean }
+type Edge = {
+	to: number
+	isOriginal: boolean
+}
 
 export function minReorder(n: number, connections: number[][]): number {
 	const graph: Edge[][] = Array.from({ length: n }, () => [])
@@ -8,7 +11,7 @@ export function minReorder(n: number, connections: number[][]): number {
 	}
 
 	let count = 0
-	const dps = function (parent: number, node: number) {
+	const dps = (parent: number, node: number) => {
 		const neighbors = graph[node]
 		for (const { to, isOriginal } of neighbors) {
 			if (to === parent) continue
@@ -16,6 +19,7 @@ export function minReorder(n: number, connections: number[][]): number {
 			dps(node, to)
 		}
 	}
+
 	dps(-1, 0)
 	return count
 }
