@@ -11,10 +11,10 @@ export function minReorder(n: number, connections: number[][]): number {
 	}
 
 	let count = 0
-	const dps = (parent: number, node: number) => {
-		const neighbors = graph[node]
-		for (const { to, isOriginal } of neighbors) {
-			if (to === parent) continue
+	const dps = (parentNode: number, node: number) => {
+		const edges = graph[node]
+		for (const { to, isOriginal } of edges) {
+			if (to === parentNode) continue
 			if (isOriginal) count++
 			dps(node, to)
 		}

@@ -1,20 +1,16 @@
-export function canVisitAllRooms(rooms: number[][]): boolean {
+export function canVisitAllRooms(rooms: number[][]) {
 	const n = rooms.length
-	const visited = new Array<boolean>(n).fill(false)
-	visited[0] = true
-	let visitedCount = 1
-	const stack = [0]
-
-	while (stack.length) {
-		const room = stack.pop()
-		if (room === undefined) break
-		for (const key of rooms[room]) {
-			if (visited[key]) continue
-			visited[key] = true
-			if (++visitedCount === n) return true
-			stack.push(key)
+	const visitedRooms = new Array(n).fill(false)
+	visitedRooms[0] = true
+	const dps = (room: number) => {
+		const keys = rooms[room]
+		for (const key of keys) {
+			if (visitedRooms[key]) continue
+			visitedRooms[key] = true
+			dps(key)
 		}
 	}
 
-	return visitedCount >= n
+	dps(0)
+	return visitedRooms.every((r) => r)
 }

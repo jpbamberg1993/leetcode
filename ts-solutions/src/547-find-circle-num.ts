@@ -1,10 +1,9 @@
 export function findCircleNum(isConnected: number[][]): number {
 	const n = isConnected.length
-	const isVisited = new Array<boolean>(n).fill(false)
-
+	const isVisited = new Array(n).fill(false)
 	const dps = (city: number) => {
 		for (const [neighbor, connected] of isConnected[city].entries()) {
-			if (connected === 1 && !isVisited[neighbor]) {
+			if (!isVisited[neighbor] && connected) {
 				isVisited[neighbor] = true
 				dps(neighbor)
 			}
@@ -12,10 +11,10 @@ export function findCircleNum(isConnected: number[][]): number {
 	}
 
 	let provinces = 0
-	for (let i = 0; i < isConnected.length; i++) {
+	for (let i = 0; i < n; i++) {
 		if (!isVisited[i]) {
-			dps(i)
 			provinces++
+			dps(i)
 		}
 	}
 	return provinces
