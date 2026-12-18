@@ -5,53 +5,49 @@ export function calcEquation(
 ) {
 	const graph: Map<string, Map<string, number>> = new Map()
 	for (let i = 0; i < equations.length; i++) {
-		const [dividend, divisor] = equations[i]
+		const [a, b] = equations[i]
 		const quotient = values[i]
-		if (graph.get(dividend) === undefined) {
-			graph.set(dividend, new Map())
+		if (!graph.has(a)) {
+			graph.set(a, new Map())
 		}
-		if (graph.get(divisor) === undefined) {
-			graph.set(divisor, new Map())
+		if (!graph.has(b)) {
+			graph.set(b, new Map())
 		}
-		graph.get(dividend)?.set(divisor, quotient)
-		graph.get(divisor)?.set(dividend, 1 / quotient)
+		graph.get(a)?.set(b, quotient)
+		graph.get(b)?.set(a, 1 / quotient)
 	}
 
-	const n = queries.length
-	const answer = Array(n).fill(-1)
-	for (let i = 0; i < n; i++) {
+	const answers = new Array(queries.length)
+	for (let i = 0; i < answers.length; i++) {
 		const [dividend, divisor] = queries[i]
-		if (!graph.has(dividend) || !graph.has(divisor)) {
-			continue
-		}
-		answer[i] = searchGraph(graph, new Set(), dividend, divisor, 1)
+		const seen = new Set<string>()
+		answers[i] = searchGraph(graph, seen, dividend, divisor, 1)
 	}
-	return answer
+	return answers
 }
 
 function searchGraph(
 	graph: Map<string, Map<string, number>>,
-	visited: Set<string>,
+	seen: Set<string>,
 	currentNode: string,
 	targetNode: string,
 	accProduct: number
 ) {
-	visited.add(currentNode)
-	if (currentNode === targetNode) return 1
-	const neighbors = graph.get(currentNode) ?? new Map()
+	seen.add(currentNode)
+	const neighbors = graph.get(currentNode) ?? new Map<string, number>()
 	const weight = neighbors.get(targetNode)
 	let answer = -1
 	if (weight !== undefined) {
-		answer = accProduct * weight
+		answer = weight * accProduct
 	} else {
-		for (const [neighbor, wght] of neighbors.entries()) {
-			if (visited.has(neighbor)) continue
+		for (const [neighbor, neighborWeight] of neighbors) {
+			if (seen.has(neighbor)) continue
 			const result = searchGraph(
 				graph,
-				visited,
+				seen,
 				neighbor,
 				targetNode,
-				accProduct * wght
+				accProduct * neighborWeight
 			)
 			if (result !== -1) {
 				answer = result
@@ -59,6 +55,6 @@ function searchGraph(
 			}
 		}
 	}
-	visited.delete(currentNode)
+	seen.delete(currentNode)
 	return answer
 }

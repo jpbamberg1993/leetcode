@@ -1,6 +1,6 @@
 type Edge = {
-	to: number
 	isOriginal: boolean
+	to: number
 }
 
 export function minReorder(n: number, connections: number[][]): number {
@@ -11,12 +11,12 @@ export function minReorder(n: number, connections: number[][]): number {
 	}
 
 	let count = 0
-	const dps = (parentNode: number, node: number) => {
-		const edges = graph[node]
-		for (const { to, isOriginal } of edges) {
+	const dps = (parentNode: number, currentNode: number) => {
+		const edges = graph[currentNode]
+		for (const { isOriginal, to } of edges) {
 			if (to === parentNode) continue
 			if (isOriginal) count++
-			dps(node, to)
+			dps(currentNode, to)
 		}
 	}
 

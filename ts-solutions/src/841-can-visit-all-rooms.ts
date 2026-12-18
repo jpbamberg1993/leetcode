@@ -1,16 +1,13 @@
 export function canVisitAllRooms(rooms: number[][]) {
-	const n = rooms.length
-	const visitedRooms = new Array(n).fill(false)
-	visitedRooms[0] = true
+	const visited = new Array(rooms.length).fill(false)
 	const dps = (room: number) => {
+		visited[room] = true
 		const keys = rooms[room]
 		for (const key of keys) {
-			if (visitedRooms[key]) continue
-			visitedRooms[key] = true
+			if (visited[key]) continue
 			dps(key)
 		}
 	}
-
 	dps(0)
-	return visitedRooms.every((r) => r)
+	return visited.every((r) => r)
 }
