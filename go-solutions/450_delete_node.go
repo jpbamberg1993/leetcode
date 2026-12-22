@@ -28,14 +28,14 @@ func deleteNode(root *utils.TreeNode, key int) *utils.TreeNode {
 
 func getSuffix(node *utils.TreeNode) *utils.TreeNode {
 	suffix := node.Right
-	for suffix.Right != nil {
-		suffix = suffix.Right
+	for suffix.Left != nil {
+		suffix = suffix.Left
 	}
 	return suffix
 }
 
 func getPrefix(node *utils.TreeNode) *utils.TreeNode {
-	prefix := node.Left
+	prefix := node.Right
 	for prefix.Left != nil {
 		prefix = prefix.Left
 	}
